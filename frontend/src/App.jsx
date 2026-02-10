@@ -6,8 +6,8 @@ const API_URL = "http://localhost:8000/students";
 function App() {
   const [students, setStudents] = useState([]);
   const [formData, setFormData] = useState({ name: '', email: '', initial_subject: '' });
-  const [editingId, setEditingId] = useState(null); 
-  const [newSubject, setNewSubject] = useState(""); 
+  const [editingId, setEditingId] = useState(null);
+  const [newSubject, setNewSubject] = useState("");
 
   const fetchStudents = async () => {
     try {
@@ -33,7 +33,7 @@ function App() {
   };
 
   const handleDelete = async (id) => {
-    if (window.confirm("Delete this student?")) {
+    if (window.confirm("Delete this record permanently?")) {
       await axios.delete(`${API_URL}/${id}`);
       fetchStudents();
     }
@@ -45,59 +45,153 @@ function App() {
       await axios.post(`${API_URL}/${studentId}/enroll`, { name: newSubject });
       setNewSubject("");
       fetchStudents();
-    } catch (err) { alert("Could not add subject"); }
-  };
-
-  const startEdit = (student) => {
-    setEditingId(student.id);
-    setFormData({ name: student.name, email: student.email, initial_subject: 'N/A' });
+    } catch { alert("Could not add subject"); }
   };
 
   return (
-    <div style={{ padding: '20px', fontFamily: 'Arial' }}>
-      <h1>Student Management System</h1>
-      
-      <form onSubmit={handleSubmit} style={{ marginBottom: '30px', border: '1px solid #ccc', padding: '15px' }}>
-        <h3>{editingId ? "Update Student" : "Register New Student"}</h3>
-        <input placeholder="Name" value={formData.name} onChange={e => setFormData({...formData, name: e.target.value})} required />
-        <input placeholder="Email" value={formData.email} onChange={e => setFormData({...formData, email: e.target.value})} required />
-        {!editingId && (
-          <input placeholder="Initial Subject" value={formData.initial_subject} onChange={e => setFormData({...formData, initial_subject: e.target.value})} required />
-        )}
-        <button type="submit" style={{ marginLeft: '10px' }}>{editingId ? "Save Changes" : "Register"}</button>
-        {editingId && <button onClick={() => {setEditingId(null); setFormData({name:'', email:'', initial_subject:''})}}>Cancel</button>}
-      </form>
+    <div className="min-h-screen bg-[#f1f5f9] text-slate-900 font-sans p-6 md:p-12">
+      <div className="max-w-7xl mx-auto">
+        
+        {/* Header section with Stats */}
+        <header className="flex flex-col md:flex-row md:items-center justify-between mb-10 gap-6">
+          <div>
+            <h1 className="text-5xl font-black text-slate-900 tracking-tight">
+              Portal<span className="text-indigo-600">.</span>
+            </h1>
+            <p className="text-slate-500 font-semibold mt-1 uppercase text-xs tracking-widest">Student Management v2.0</p>
+          </div>
+          <div className="flex gap-4">
+            <div className="bg-white px-6 py-3 rounded-2xl shadow-sm border border-slate-200">
+              <p className="text-[10px] font-bold text-slate-400 uppercase">Registered</p>
+              <p className="text-xl font-black text-indigo-600">{students.length}</p>
+            </div>
+          </div>
+        </header>
 
-      <table border="1" cellPadding="10" style={{ width: '100%', textAlign: 'left' }}>
-        <thead>
-          <tr style={{ backgroundColor: '#0e0909' }}>
-            <th>ID</th>
-            <th>Name</th>
-            <th>Email</th>
-            <th>Subjects</th>
-            <th>Manage Subjects</th>
-            <th>Actions</th>
-          </tr>
-        </thead>
-        <tbody>
-          {students.map(s => (
-            <tr key={s.id}>
-              <td>{s.id}</td>
-              <td>{s.name}</td>
-              <td>{s.email}</td>
-              <td>{s.subjects.map(sub => <span key={sub.id} style={{ marginRight: '5px', backgroundColor: '#181212', padding: '2px 5px', borderRadius: '4px' }}>{sub.name}</span>)}</td>
-              <td>
-                <input placeholder="New subject" onChange={(e) => setNewSubject(e.target.value)} />
-                <button onClick={() => handleAddSubject(s.id)}>Add</button>
-              </td>
-              <td>
-                <button onClick={() => startEdit(s)} style={{ marginRight: '5px' }}>Edit</button>
-                <button onClick={() => handleDelete(s.id)} style={{ color: 'red' }}>Delete</button>
-              </td>
-            </tr>
-          ))}
-        </tbody>
-      </table>
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-10">
+          
+          {/* Form Side - Sticky for better UX */}
+          <aside className="lg:col-span-4">
+            <div className="bg-white rounded-[2rem] p-8 shadow-2xl shadow-indigo-100 border border-slate-100 sticky top-10">
+              <h2 className="text-2xl font-bold text-slate-800 mb-8 flex items-center gap-3">
+                <div className={`w-3 h-3 rounded-full animate-pulse ${editingId ? 'bg-amber-500' : 'bg-indigo-500'}`} />
+                {editingId ? "Edit Student" : "Register"}
+              </h2>
+
+              <form onSubmit={handleSubmit} className="space-y-6">
+                <div>
+                  <label className="block text-[10px] font-black text-slate-400 uppercase tracking-widest mb-2">Name</label>
+                  <input
+                    className="w-full bg-slate-50 border-2 border-slate-100 rounded-2xl px-5 py-4 focus:border-indigo-500 focus:bg-white transition-all outline-none font-medium"
+                    value={formData.name}
+                    onChange={e => setFormData({ ...formData, name: e.target.value })}
+                    required
+                  />
+                </div>
+                <div>
+                  <label className="block text-[10px] font-black text-slate-400 uppercase tracking-widest mb-2">Email</label>
+                  <input
+                    type="email"
+                    className="w-full bg-slate-50 border-2 border-slate-100 rounded-2xl px-5 py-4 focus:border-indigo-500 focus:bg-white transition-all outline-none font-medium"
+                    value={formData.email}
+                    onChange={e => setFormData({ ...formData, email: e.target.value })}
+                    required
+                  />
+                </div>
+                {!editingId && (
+                  <div>
+                    <label className="block text-[10px] font-black text-slate-400 uppercase tracking-widest mb-2">Primary Subject</label>
+                    <input
+                      className="w-full bg-slate-50 border-2 border-slate-100 rounded-2xl px-5 py-4 focus:border-indigo-500 focus:bg-white transition-all outline-none font-medium"
+                      value={formData.initial_subject}
+                      onChange={e => setFormData({ ...formData, initial_subject: e.target.value })}
+                      required
+                    />
+                  </div>
+                )}
+                <div className="pt-4">
+                  <button type="submit" className="w-full bg-slate-900 hover:bg-indigo-600 text-white font-bold py-5 rounded-2xl shadow-xl shadow-slate-200 transition-all transform active:scale-95">
+                    {editingId ? "Update Record" : "Confirm Enrollment"}
+                  </button>
+                  {editingId && (
+                    <button
+                      type="button"
+                      className="w-full mt-3 py-3 text-slate-400 font-bold hover:text-slate-600 transition-all"
+                      onClick={() => {
+                        setEditingId(null);
+                        setFormData({ name: '', email: '', initial_subject: '' });
+                      }}
+                    >
+                      Cancel
+                    </button>
+                  )}
+                </div>
+              </form>
+            </div>
+          </aside>
+
+          {/* List Side */}
+          <main className="lg:col-span-8">
+            <div className="space-y-4">
+              {students.map(st => (
+                <div key={st.id} className="group bg-white p-8 rounded-[2rem] border border-slate-100 shadow-sm hover:shadow-xl hover:border-indigo-100 transition-all flex flex-col md:flex-row items-center gap-8">
+                  
+                  <div className="flex-1 w-full">
+                    <div className="flex items-center gap-4 mb-3">
+                      <span className="text-[10px] font-black bg-indigo-50 text-indigo-500 px-3 py-1 rounded-lg uppercase tracking-tighter">UID: {st.id}</span>
+                      <h4 className="text-xl font-bold text-slate-800">{st.name}</h4>
+                    </div>
+                    <p className="text-slate-400 text-sm font-medium mb-5">{st.email}</p>
+                    
+                    <div className="flex flex-wrap gap-2">
+                      {st.subjects.map(sub => (
+                        <span key={sub.id} className="px-4 py-1.5 bg-slate-900 text-white text-[10px] font-bold rounded-xl uppercase tracking-widest">
+                          {sub.name}
+                        </span>
+                      ))}
+                    </div>
+                  </div>
+
+                  {/* Right Actions Area */}
+                  <div className="w-full md:w-auto flex flex-col gap-4 md:pl-8 md:border-l border-slate-100">
+                    <div className="flex gap-2">
+                      <input
+                        className="w-full md:w-32 px-4 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs outline-none focus:border-indigo-500"
+                        placeholder="Enroll course..."
+                        onChange={e => setNewSubject(e.target.value)}
+                      />
+                      <button
+                        onClick={() => handleAddSubject(st.id)}
+                        className="px-4 py-2 bg-indigo-600 text-white text-xs font-bold rounded-xl hover:bg-slate-900 transition-all"
+                      >
+                        Add
+                      </button>
+                    </div>
+                    <div className="flex justify-between md:justify-end gap-6 pt-2">
+                      <button
+                        onClick={() => {
+                          setEditingId(st.id);
+                          setFormData({ name: st.name, email: st.email, initial_subject: '' });
+                        }}
+                        className="text-xs font-bold text-slate-300 hover:text-indigo-600 transition-colors"
+                      >
+                        Edit
+                      </button>
+                      <button
+                        onClick={() => handleDelete(st.id)}
+                        className="text-xs font-bold text-slate-300 hover:text-red-500 transition-colors"
+                      >
+                        Remove
+                      </button>
+                    </div>
+                  </div>
+
+                </div>
+              ))}
+            </div>
+          </main>
+        </div>
+      </div>
     </div>
   );
 }
